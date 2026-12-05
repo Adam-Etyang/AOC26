@@ -1,5 +1,6 @@
 #include <fstream>
 #include <iostream>
+#include <numeric>
 #include <string>
 #include <vector>
 
@@ -26,17 +27,35 @@ int solution(std::string fileName) {
 
   int curr = 0;
   const std::string cycle = "roygbv";
+  int counts[6] = {0};
   for (std::size_t i = 0; i < colors.size(); i++) {
     ch = colors[i];
     std::size_t pos = cycle.find(ch);
     if (pos == std::string::npos)
       continue;
-    int next = static_cast<int>(pos);
-    int step = ((next - curr - 1 + 6) % 6) + 1;
-    distance += step;
-    curr = next;
+    counts[static_cast<int>(pos)]++;
   }
 
+  std::size_t rem =
+      std::accumulate(counts, counts + (sizeof(counts) / sizeof(counts[0])), 0);
+  while (rem > 0) {
+    int next_best = -1;
+    int best_cost = -1;
+    for (std::size_t c = 0; c < 6; c++) {
+      int cost = ((static_cast<int>(c) - curr - 1 + 6) % 6) + 1;
+      if (counts[c] > 0 && cost > best_cost) {
+        best_cost = cost;
+        next_best = static_cast<int>(c);
+      }
+    }
+
+    int step = ((next_best - curr - 1 + 6) % 6) + 1;
+
+    distance += step;
+    counts[next_best]--;
+    rem--;
+    curr = next_best;
+  }
   return distance;
 }
 
