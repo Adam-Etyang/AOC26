@@ -1,9 +1,9 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
-#include <set>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 int solution(std::string fileName) {
@@ -22,31 +22,35 @@ int solution(std::string fileName) {
     forest.push_back(line);
   }
 
-  std::set<std::pair<int, int>> grid_points;
+  std::vector<std::pair<int, int>> grid_points;
   std::vector<std::vector<int>> cols(forest.size());
   for (int i = 0; i < forest.size(); i++) {
     for (int j = 0; j < forest[i].length(); j++) {
       if (forest[i][j] == '#') {
-        grid_points.insert({i, j});
+        grid_points.push_back({i, j});
         cols[i].push_back(j);
       }
     }
   }
 
   int squares = 0;
-  for (int r = 0; r < cols.size(); r++) {
-    const auto &row_cols = cols[r];
-    for (int s = 0; s < row_cols.size(); s++) {
-      for (int t = s + 1; t < row_cols.size(); t++) {
-        int cols_left = row_cols[s];
-        int cols_right = row_cols[t];
-        int span = cols_left - cols_right;
 
-        int target_row = r + span;
-        if (grid_points.count({target_row, cols_left}) &&
-            grid_points.count({target_row, cols_right})) {
-          ++squares;
-        }
+  for (int s = 0; s < grid_points.size(); s++) {
+    for (int t = s + 1; t < grid_points.size(); t++) {
+
+      int dr = grid_points[t].first - grid_points[s].first;
+      int dc = grid_points[t].second - grid_points[s].second;
+
+      std::pair<int, int> p3 = {grid_points[t].first - dc,
+                                grid_points[t].second + dr};
+      std::pair<int, int> p4 = {grid_points[s].first - dc,
+                                grid_points[s].second + dr};
+
+      if (grid_points[s] < grid_points[t] && grid_points[s] < p3 &&
+          grid_points[s] < p4 &&
+          (std::binary_search(grid_points.begin(), grid_points.end(), p3)) &&
+          (std::binary_search(grid_points.begin(), grid_points.end(), p4))) {
+        ++squares;
       }
     }
   }
